@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gatewayms
+  namespace: hms
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: gatewayms
+
+  template:
+    metadata:
+      labels:
+        app: gatewayms
+
+    spec:
+      containers:
+        - name: gatewayms
+          image: ashirqayyum/hms-gateway:kubernetes
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 9000
+
+          env:
+            - name: EUREKA_HOST
+              value: eureka-server
+

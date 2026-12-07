@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pharmacy
+  namespace: hms
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: pharmacy
+
+  template:
+    metadata:
+      labels:
+        app: pharmacy
+
+    spec:
+      containers:
+        - name: pharmacy
+          image: ashirqayyum/hms-pharmacy:kubernetes
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 9300
+
+          env:
+            - name: DB_HOST
+              value: mysql
+
+            - name: DB_NAME
+              value: pharmacydb
+
+            - name: DB_USER
+              value: root
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+
+            - name: EUREKA_HOST
+              value: eureka-server
+

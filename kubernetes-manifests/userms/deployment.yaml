@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: userms
+  namespace: hms
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: userms
+
+  template:
+    metadata:
+      labels:
+        app: userms
+
+    spec:
+      containers:
+        - name: userms
+          image: ashirqayyum/hms-userms:kubernetes
+          imagePullPolicy: IfNotPresent
+
+          ports:
+            - name: http
+              containerPort: 8080
+
+          env:
+            - name: DB_HOST
+              value: mysql
+
+            - name: DB_NAME
+              value: hms
+
+            - name: DB_USER
+              value: root
+
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mysql-secret
+                  key: MYSQL_ROOT_PASSWORD
+
+            - name: EUREKA_HOST
+              value: eureka-server
+
